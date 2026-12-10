@@ -22,7 +22,7 @@ your browser's local storage.
   preview so the file matches what you see.
 - **Word (.docx) export**: an editable document with real headings, bullet
   lists and tab-aligned dates.
-- CV headings and dates in English, Turkish or German; A4 or US Letter; accent
+- Interface and CV headings in English or Turkish; A4 or US Letter; accent
   colours; optional round photo (Modern layout).
 - Save and import your data as a JSON file.
 

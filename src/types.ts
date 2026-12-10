@@ -1,5 +1,5 @@
 export type TemplateId = "classic" | "modern" | "ats";
-export type CvLang = "en" | "tr" | "de";
+export type CvLang = "en" | "tr";
 export type Paper = "a4" | "letter";
 
 export interface Personal {

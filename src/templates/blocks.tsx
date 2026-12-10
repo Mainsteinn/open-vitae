@@ -283,7 +283,7 @@ function classic(cv: CV): Columns {
     id: "hdr",
     el: (
       <div className="blk header">
-        <h1>{clean(p.fullName) || "Your Name"}</h1>
+        <h1>{clean(p.fullName) || HEADINGS[cv.settings.lang].yourName}</h1>
         {p.title.trim() && <div className="headline">{clean(p.title)}</div>}
         {contacts.length > 0 && (
           <div className="contact">
@@ -404,7 +404,7 @@ function modern(cv: CV): Columns {
     id: "hdr",
     el: (
       <div className="blk header">
-        <h1>{clean(p.fullName) || "Your Name"}</h1>
+        <h1>{clean(p.fullName) || HEADINGS[cv.settings.lang].yourName}</h1>
         {p.title.trim() && <div className="headline">{clean(p.title)}</div>}
       </div>
     ),
@@ -424,7 +424,7 @@ function ats(cv: CV): Columns {
     id: "hdr",
     el: (
       <div className="blk header">
-        <h1>{clean(p.fullName) || "Your Name"}</h1>
+        <h1>{clean(p.fullName) || HEADINGS[cv.settings.lang].yourName}</h1>
         {p.title.trim() && <div className="headline">{clean(p.title)}</div>}
         {contacts.length > 0 && (
           <div className="contact">
@@ -465,20 +465,4 @@ export function buildColumns(cv: CV): Columns {
   }
 }
 
-export const TEMPLATES: { id: CV["settings"]["template"]; name: string; blurb: string }[] = [
-  {
-    id: "classic",
-    name: "Classic",
-    blurb: "Reverse-chronological, one column, serif type. The safe choice for most industries.",
-  },
-  {
-    id: "modern",
-    name: "Modern",
-    blurb: "Two columns with a sidebar for contact, skills and languages. Good for tech and creative roles.",
-  },
-  {
-    id: "ats",
-    name: "ATS Minimal",
-    blurb: "Plain single column with standard headings, built to be read cleanly by applicant tracking systems.",
-  },
-];
+export const TEMPLATE_IDS = ["classic", "modern", "ats"] as const;

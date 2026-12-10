@@ -1,12 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { emptyCV, type CV } from "./types";
-import { UI } from "./i18n";
+import { UI_STRINGS, UiContext, detectLang, type UiLang } from "./i18n";
 import { sampleCV } from "./sample";
 import { STEPS, DesignStep } from "./wizard/Steps";
 import { Preview, type Layout, type PreviewHandle } from "./layout/Preview";
 import { LEVELS } from "./layout/density";
 
 const KEY = "openvitae.cv";
+const UI_KEY = "openvitae.ui";
+// Interface design direction under review: ?ui=corporate | minimal | focus
+const UI_THEME = new URLSearchParams(location.search).get("ui") || "corporate";
 
 function load(): CV {
   try {
@@ -15,7 +18,9 @@ function load(): CV {
   } catch {
     /* ignore broken data */
   }
-  return emptyCV();
+  const cv = emptyCV();
+  cv.settings.lang = detectLang();
+  return cv;
 }
 
 /** Accepts saved or imported data and fills in anything missing. */
@@ -34,7 +39,7 @@ function normalize(x: unknown): CV {
     languages: arr(o.languages),
     certifications: arr(o.certifications),
     projects: arr(o.projects),
-    settings: { ...base.settings, ...(o.settings ?? {}) },
+    settings: { ...base.settings, ...(o.settings ?? {}), lang: o.settings?.lang === "tr" ? "tr" : "en" },
   };
 }
 
@@ -45,6 +50,15 @@ function fileBase(cv: CV) {
 
 export default function App() {
   const [cv, setCv] = useState<CV>(load);
+  const [uiLang, setUiLang] = useState<UiLang>(() => {
+    const v = localStorage.getItem(UI_KEY);
+    return v === "tr" || v === "en" ? v : detectLang();
+  });
+  const UI = UI_STRINGS[uiLang];
+  useEffect(() => {
+    localStorage.setItem(UI_KEY, uiLang);
+    document.documentElement.lang = uiLang;
+  }, [uiLang]);
   const [step, setStep] = useState(0);
   const [tab, setTab] = useState<"edit" | "preview">("edit");
   const [layout, setLayout] = useState<Layout | null>(null);
@@ -60,7 +74,7 @@ export default function App() {
       try {
         localStorage.setItem(KEY, JSON.stringify(cv));
       } catch {
-        setError("Could not save in this browser (storage full?). Use “Save data” to keep a copy.");
+        setError(UI.errSave);
       }
     }, 300);
     return () => clearTimeout(t);
@@ -80,7 +94,7 @@ export default function App() {
       const { exportPdf } = await import("./export/pdf");
       await exportPdf(preview.current!.pageElements(), cv.settings.paper, `${fileBase(cv)}.pdf`, cv.personal.fullName.trim());
     } catch (e) {
-      setError(`PDF export failed: ${(e as Error).message}`);
+      setError(`${UI.errPdf} ${(e as Error).message}`);
     } finally {
       setBusy("");
     }
@@ -93,7 +107,7 @@ export default function App() {
       const { exportDocx } = await import("./export/docx");
       await exportDocx(cv, layout?.level ?? 1, `${fileBase(cv)}.docx`);
     } catch (e) {
-      setError(`Word export failed: ${(e as Error).message}`);
+      setError(`${UI.errDocx} ${(e as Error).message}`);
     } finally {
       setBusy("");
     }
@@ -113,12 +127,13 @@ export default function App() {
       setCv(normalize(JSON.parse(await f.text())));
       setError("");
     } catch {
-      setError("That file is not an Open Vitae data file.");
+      setError(UI.errImport);
     }
   };
 
   return (
-    <div className={`app tab-${tab}`}>
+    <UiContext.Provider value={UI}>
+    <div className={`app tab-${tab}`} data-ui={UI_THEME}>
       <header className="topbar">
         <div className="brand">
           <span className="logo" aria-hidden="true">
@@ -130,7 +145,14 @@ export default function App() {
           </span>
         </div>
         <nav className="top-actions">
-          <button type="button" className="btn ghost small" onClick={() => setCv((c) => ({ ...sampleCV(), settings: c.settings }))}>
+          <div className="lang-switch" role="group" aria-label={UI.uiLanguage}>
+            {(["tr", "en"] as const).map((l) => (
+              <button type="button" key={l} className={uiLang === l ? "on" : ""} aria-pressed={uiLang === l} onClick={() => setUiLang(l)}>
+                {l.toUpperCase()}
+              </button>
+            ))}
+          </div>
+          <button type="button" className="btn ghost small" onClick={() => setCv((c) => ({ ...sampleCV(c.settings.lang), settings: c.settings }))}>
             {UI.sample}
           </button>
           <label className="btn ghost small">
@@ -225,5 +247,6 @@ export default function App() {
         </section>
       </main>
     </div>
+    </UiContext.Provider>
   );
 }

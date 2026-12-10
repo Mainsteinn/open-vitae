@@ -255,7 +255,7 @@ export async function exportDocx(cv: CV, level: number, filename: string) {
   if (p.website.trim()) contacts.push({ text: clean(p.website), url: webHref(p.website) });
   if (p.linkedin.trim()) contacts.push({ text: clean(p.linkedin), url: webHref(p.linkedin) });
 
-  const name = clean(p.fullName) || "Your Name";
+  const name = clean(p.fullName) || H.yourName;
   const summary = (title: string, width: number) =>
     cv.summary.trim()
       ? [

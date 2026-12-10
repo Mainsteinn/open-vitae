@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { UI } from "../i18n";
+import { useT } from "../i18n";
 
 export function Field(props: {
   label: string;
@@ -48,6 +48,7 @@ export function ListEditor<T extends { id: string }>(props: {
   render: (item: T, set: (patch: Partial<T>) => void) => ReactNode;
 }) {
   const { items, onChange } = props;
+  const UI = useT();
   const move = (i: number, d: number) => {
     const j = i + d;
     if (j < 0 || j >= items.length) return;
