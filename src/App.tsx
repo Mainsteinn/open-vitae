@@ -8,8 +8,6 @@ import { LEVELS } from "./layout/density";
 
 const KEY = "openvitae.cv";
 const UI_KEY = "openvitae.ui";
-// Interface design direction under review: ?ui=corporate | minimal | focus
-const UI_THEME = new URLSearchParams(location.search).get("ui") || "corporate";
 
 function load(): CV {
   try {
@@ -133,7 +131,7 @@ export default function App() {
 
   return (
     <UiContext.Provider value={UI}>
-    <div className={`app tab-${tab}`} data-ui={UI_THEME}>
+    <div className={`app tab-${tab}`}>
       <header className="topbar">
         <div className="brand">
           <span className="logo" aria-hidden="true">
