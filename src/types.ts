@@ -1,4 +1,4 @@
-export type TemplateId = "classic" | "modern" | "ats";
+export type TemplateId = "classic" | "modern" | "ats" | "academic" | "executive" | "europass";
 export type CvLang = "en" | "tr";
 export type Paper = "a4" | "letter";
 
@@ -61,6 +61,33 @@ export interface Project {
   bullets: string;
 }
 
+export interface CustomEntry {
+  id: string;
+  title: string;
+  subtitle: string;
+  date: string;
+  bullets: string;
+}
+
+export interface CustomSection {
+  id: string;
+  title: string;
+  entries: CustomEntry[];
+}
+
+export interface Letter {
+  recipient: string; // name and address, one line each
+  date: string;
+  subject: string;
+  greeting: string;
+  body: string; // paragraphs separated by blank lines
+  closing: string;
+}
+
+/** Built-in section keys; custom sections use "custom:<id>". */
+export const BUILTIN_SECTIONS = ["summary", "experience", "education", "skills", "projects", "certifications", "languages"] as const;
+export type SectionKey = (typeof BUILTIN_SECTIONS)[number] | `custom:${string}`;
+
 export interface Settings {
   template: TemplateId;
   accent: string;
@@ -68,6 +95,8 @@ export interface Settings {
   paper: Paper;
   fit: "auto" | number; // "auto" or a density level index
   showPhoto: boolean;
+  order: string[]; // section keys in print order
+  hidden: string[]; // section keys left off the CV
 }
 
 export interface CV {
@@ -80,6 +109,9 @@ export interface CV {
   languages: Language[];
   certifications: Certification[];
   projects: Project[];
+  custom: CustomSection[];
+  letter: Letter;
+  job: string; // job advert text for the match check
   settings: Settings;
 }
 
@@ -95,5 +127,24 @@ export const emptyCV = (): CV => ({
   languages: [],
   certifications: [],
   projects: [],
-  settings: { template: "classic", accent: "#1f3a5f", lang: "en", paper: "a4", fit: "auto", showPhoto: true },
+  custom: [],
+  letter: { recipient: "", date: "", subject: "", greeting: "", body: "", closing: "" },
+  job: "",
+  settings: {
+    template: "classic",
+    accent: "#1f3a5f",
+    lang: "en",
+    paper: "a4",
+    fit: "auto",
+    showPhoto: true,
+    order: [...BUILTIN_SECTIONS],
+    hidden: [],
+  },
 });
+
+/** Section keys in print order: saved order first, then anything new. */
+export function sectionOrder(cv: CV): string[] {
+  const all: string[] = [...BUILTIN_SECTIONS, ...cv.custom.map((c) => `custom:${c.id}`)];
+  const known = cv.settings.order.filter((k) => all.includes(k));
+  return [...known, ...all.filter((k) => !known.includes(k))];
+}

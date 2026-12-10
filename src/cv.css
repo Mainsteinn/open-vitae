@@ -119,3 +119,60 @@
   border-bottom: 1px solid #000000;
   padding-bottom: 1px;
 }
+
+/* ---------- Left date column (Academic, Europass) ---------- */
+.page .lrow { display: flex; gap: 14px; align-items: baseline; }
+.page .ldate { width: var(--lc); flex-shrink: 0; }
+.page .lbody { flex: 1; min-width: 0; }
+.tpl-academic, .tpl-europass { --lc: 21%; }
+.tpl-academic .bullet, .tpl-academic .para, .tpl-academic .kv, .tpl-academic .row-blk,
+.tpl-europass .bullet, .tpl-europass .para, .tpl-europass .kv, .tpl-europass .row-blk {
+  margin-left: calc(var(--lc) + 14px);
+}
+
+/* ---------- Academic ---------- */
+.tpl-academic { font-family: "Caladea", Cambria, Georgia, serif; color: #1e2026; }
+.tpl-academic .header { padding-bottom: calc(var(--g) * 10px); border-bottom: 1px solid #1e2026; margin-bottom: 0; }
+.tpl-academic h1 { font-size: 2.2em; line-height: 1.15; font-weight: 700; }
+.tpl-academic .headline { font-size: 1.1em; font-style: italic; padding-top: calc(var(--g) * 2px); }
+.tpl-academic .contact { font-size: 0.92em; color: #4a4f5a; padding-top: calc(var(--g) * 4px); }
+.tpl-academic .sec-title { padding-top: calc(var(--g) * 10px); }
+.tpl-academic .sec-title h2 { font-size: 0.98em; font-weight: 700; text-transform: uppercase; letter-spacing: 0.14em; color: var(--accent); }
+.tpl-academic .ldate { color: #4a4f5a; }
+.tpl-academic .sub { font-style: italic; }
+
+/* ---------- Executive ---------- */
+.tpl-executive { font-family: "Carlito", Calibri, sans-serif; color: #1f2430; }
+.tpl-executive .header { padding-bottom: calc(var(--g) * 12px); }
+.tpl-executive .header-in { background: var(--accent); color: #ffffff; padding: calc(var(--g) * 16px) calc(var(--g) * 20px); }
+.tpl-executive h1 { font-size: 2.5em; line-height: 1.1; font-weight: 700; letter-spacing: 0.02em; }
+.tpl-executive .headline { font-size: 1.2em; padding-top: calc(var(--g) * 3px); }
+.tpl-executive .contact { font-size: 0.93em; padding-top: calc(var(--g) * 6px); }
+.tpl-executive .sec-title h2 {
+  font-size: 1.12em; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent);
+  border-left: 4px solid var(--accent); padding-left: 8px;
+}
+.tpl-executive .date { color: var(--accent); font-weight: 700; }
+.tpl-executive .sub { color: #4a515e; }
+
+/* ---------- Europass style ---------- */
+.tpl-europass { font-family: "Arimo", Arial, sans-serif; color: #202430; }
+.tpl-europass .header { padding-bottom: calc(var(--g) * 8px); }
+.tpl-europass h1 { font-size: 1.9em; line-height: 1.15; font-weight: 700; color: var(--accent); }
+.tpl-europass .headline { font-size: 1.05em; padding-top: calc(var(--g) * 2px); }
+.tpl-europass .contact { font-size: 0.9em; color: #4a4f5a; padding-top: calc(var(--g) * 4px); }
+.tpl-europass .sec-title h2 {
+  font-size: 0.95em; font-weight: 700; text-transform: uppercase; color: var(--accent);
+  border-bottom: 1px solid var(--accent); padding-bottom: 2px;
+}
+.tpl-europass .ldate { color: var(--accent); font-size: 0.92em; }
+.tpl-europass .sub { color: #4a4f5a; }
+
+/* ---------- Cover letter ---------- */
+.page.letter .header { padding-bottom: calc(var(--g) * 22px); }
+.page.letter .l-date { padding-bottom: calc(var(--g) * 14px); }
+.page.letter .l-gap { padding-bottom: calc(var(--g) * 16px); }
+.page.letter .l-subj { font-weight: 700; padding-bottom: calc(var(--g) * 12px); }
+.page.letter .l-par { padding-bottom: calc(var(--g) * 9px); }
+.page.letter .l-close { padding-top: calc(var(--g) * 6px); }
+.page.letter .l-sign { padding-top: calc(var(--g) * 30px); font-weight: 700; }

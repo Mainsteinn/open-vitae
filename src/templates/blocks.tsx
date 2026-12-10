@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import type { CV } from "../types";
+import { sectionOrder, type CV, type TemplateId } from "../types";
 import { HEADINGS, fmtMonth, fmtRange } from "../i18n";
 
 /**
@@ -17,18 +17,35 @@ export interface Columns {
   main: Block[];
 }
 
-const clean = (s: string) => s.replace(/\s+/g, " ").trim();
-const lines = (s: string) => s.split(/\n+/).map(clean).filter(Boolean);
-const items = (s: string) => s.split(",").map(clean).filter(Boolean);
+export const TEMPLATE_IDS: TemplateId[] = ["classic", "modern", "ats", "academic", "executive", "europass"];
+/** Templates with a sidebar column. */
+export const SIDEBAR_TEMPLATES: TemplateId[] = ["modern"];
+/** Sections the Modern template places in its sidebar. */
+export const SIDE_SECTIONS = ["skills", "languages", "certifications"];
 
-function href(v: string, kind: "mail" | "tel" | "web"): string {
+/** How an entry head is laid out. */
+type HeadStyle = "two" | "ats" | "left";
+const HEAD_STYLE: Record<TemplateId, HeadStyle> = {
+  classic: "two",
+  modern: "two",
+  executive: "two",
+  ats: "ats",
+  academic: "left",
+  europass: "left",
+};
+
+export const clean = (s: string) => s.replace(/\s+/g, " ").trim();
+export const lines = (s: string) => s.split(/\n+/).map(clean).filter(Boolean);
+export const items = (s: string) => s.split(",").map(clean).filter(Boolean);
+
+export function href(v: string, kind: "mail" | "tel" | "web"): string {
   const t = v.trim();
   if (kind === "mail") return `mailto:${t}`;
   if (kind === "tel") return `tel:${t.replace(/[^\d+]/g, "")}`;
   return /^https?:\/\//i.test(t) ? t : `https://${t}`;
 }
 
-function contactItems(cv: CV): { key: string; text: string; link?: string }[] {
+export function contactItems(cv: CV): { key: string; text: string; link?: string }[] {
   const p = cv.personal;
   const out: { key: string; text: string; link?: string }[] = [];
   if (p.email.trim()) out.push({ key: "email", text: clean(p.email), link: href(p.email, "mail") });
@@ -60,11 +77,11 @@ function title(id: string, text: string): Block {
   };
 }
 
-function bulletBlocks(prefix: string, list: string[], last: boolean): Block[] {
+function bulletBlocks(prefix: string, list: string[]): Block[] {
   return list.map((b, i) => ({
     id: `${prefix}-b${i}`,
     el: (
-      <div className={`blk bullet${i === list.length - 1 && last ? " entry-end" : ""}`}>
+      <div className={`blk bullet${i === list.length - 1 ? " entry-end" : ""}`}>
         <span className="dot">•</span>
         <span className="btxt">{b}</span>
       </div>
@@ -82,7 +99,7 @@ interface EntryHead {
 }
 
 /** Head row(s) of an experience / education / project entry. */
-function entry(h: EntryHead, bullets: string[], style: "classic" | "modern" | "ats"): Block[] {
+function entry(h: EntryHead, bullets: string[], style: HeadStyle): Block[] {
   const hasBullets = bullets.length > 0;
   let head: ReactNode;
   if (style === "ats") {
@@ -91,6 +108,23 @@ function entry(h: EntryHead, bullets: string[], style: "classic" | "modern" | "a
       <div className="row">
         <span className="strong">{left}</span>
         {h.date && <span className="date">{h.date}</span>}
+      </div>
+    );
+  } else if (style === "left") {
+    const sub = [h.primary ? h.secondary : "", h.place].filter(Boolean).join(", ");
+    head = (
+      <div className="lrow">
+        <span className="ldate">{h.date}</span>
+        <span className="lbody">
+          <span className="strong">{h.primary || h.secondary}</span>
+          {sub && <span className="sub">{`, ${sub}`}</span>}
+          {h.link && (
+            <span className="sub">
+              {" · "}
+              <Link text={h.link} link={href(h.link, "web")} />
+            </span>
+          )}
+        </span>
       </div>
     );
   } else {
@@ -123,7 +157,7 @@ function entry(h: EntryHead, bullets: string[], style: "classic" | "modern" | "a
       keep: hasBullets,
       el: <div className={`blk entry-head${hasBullets ? "" : " entry-end"}`}>{head}</div>,
     },
-    ...bulletBlocks(h.id, bullets, true),
+    ...bulletBlocks(h.id, bullets),
   ];
 }
 
@@ -138,199 +172,278 @@ function paragraphs(id: string, text: string): Block[] {
   }));
 }
 
-function experience(cv: CV, style: "classic" | "modern" | "ats"): Block[] {
-  const L = cv.settings.lang;
-  const list = cv.experience.filter((e) => e.role.trim() || e.company.trim());
-  if (!list.length) return [];
-  return [
-    title("exp", HEADINGS[L].experience),
-    ...list.flatMap((e) =>
-      entry(
-        {
-          id: `exp-${e.id}`,
-          primary: clean(e.role),
-          secondary: clean(e.company),
-          place: clean(e.location),
-          date: fmtRange(e.start, e.end, e.current, L),
-        },
-        lines(e.bullets),
-        style,
-      ),
-    ),
-  ];
-}
+/* ---------------- sections ---------------- */
 
-function education(cv: CV, style: "classic" | "modern" | "ats"): Block[] {
-  const L = cv.settings.lang;
-  const list = cv.education.filter((e) => e.degree.trim() || e.school.trim());
-  if (!list.length) return [];
-  return [
-    title("edu", HEADINGS[L].education),
-    ...list.flatMap((e) =>
-      entry(
-        {
-          id: `edu-${e.id}`,
-          primary: clean(e.degree),
-          secondary: clean(e.school),
-          place: clean(e.location),
-          date: fmtRange(e.start, e.end, false, L),
-        },
-        lines(e.details),
-        style,
-      ),
-    ),
-  ];
-}
+type Builder = (cv: CV, style: HeadStyle, side: boolean) => Block[];
 
-function projects(cv: CV, style: "classic" | "modern" | "ats"): Block[] {
-  const L = cv.settings.lang;
-  const list = cv.projects.filter((p) => p.name.trim());
-  if (!list.length) return [];
-  return [
-    title("prj", HEADINGS[L].projects),
-    ...list.flatMap((p) =>
-      entry(
-        {
-          id: `prj-${p.id}`,
-          primary: clean(p.name),
-          secondary: style === "ats" ? clean(p.link) : "",
-          link: style === "ats" ? undefined : clean(p.link) || undefined,
-          place: "",
-          date: fmtMonth(p.date, L),
-        },
-        lines(p.bullets),
-        style,
-      ),
-    ),
-  ];
-}
+const SECTIONS: Record<string, Builder> = {
+  summary: (cv) => {
+    if (!cv.summary.trim()) return [];
+    const H = HEADINGS[cv.settings.lang];
+    return [title("sum", cv.settings.template === "modern" ? H.profile : H.summary), ...paragraphs("sum", cv.summary)];
+  },
 
-function skillsInline(cv: CV): Block[] {
-  const L = cv.settings.lang;
-  const list = cv.skills.filter((s) => s.items.trim());
-  if (!list.length) return [];
-  return [
-    title("skl", HEADINGS[L].skills),
-    ...list.map((s, i) => ({
-      id: `skl-${s.id}`,
-      el: (
-        <div className={`blk kv${i === list.length - 1 ? " entry-end" : ""}`}>
-          <p>
-            {s.name.trim() && <span className="strong">{clean(s.name)}: </span>}
-            {items(s.items).join(", ")}
-          </p>
-        </div>
+  experience: (cv, style) => {
+    const L = cv.settings.lang;
+    const list = cv.experience.filter((e) => e.role.trim() || e.company.trim());
+    if (!list.length) return [];
+    return [
+      title("exp", HEADINGS[L].experience),
+      ...list.flatMap((e) =>
+        entry(
+          {
+            id: `exp-${e.id}`,
+            primary: clean(e.role),
+            secondary: clean(e.company),
+            place: clean(e.location),
+            date: fmtRange(e.start, e.end, e.current, L),
+          },
+          lines(e.bullets),
+          style,
+        ),
       ),
-    })),
-  ];
-}
+    ];
+  },
 
-function languagesInline(cv: CV): Block[] {
-  const L = cv.settings.lang;
-  const list = cv.languages.filter((l) => l.name.trim());
-  if (!list.length) return [];
-  return [
-    title("lng", HEADINGS[L].languages),
-    {
-      id: "lng-all",
-      el: (
-        <div className="blk kv entry-end">
-          <p>
-            {list.map((l, i) => (
-              <span key={l.id}>
-                {i > 0 && ", "}
-                <span className="strong">{clean(l.name)}</span>
-                {l.level.trim() && ` (${clean(l.level)})`}
-              </span>
-            ))}
-          </p>
-        </div>
+  education: (cv, style) => {
+    const L = cv.settings.lang;
+    const list = cv.education.filter((e) => e.degree.trim() || e.school.trim());
+    if (!list.length) return [];
+    return [
+      title("edu", HEADINGS[L].education),
+      ...list.flatMap((e) =>
+        entry(
+          {
+            id: `edu-${e.id}`,
+            primary: clean(e.degree),
+            secondary: clean(e.school),
+            place: clean(e.location),
+            date: fmtRange(e.start, e.end, false, L),
+          },
+          lines(e.details),
+          style,
+        ),
       ),
-    },
-  ];
-}
+    ];
+  },
 
-function certificationsInline(cv: CV): Block[] {
-  const L = cv.settings.lang;
-  const list = cv.certifications.filter((c) => c.name.trim());
-  if (!list.length) return [];
-  return [
-    title("crt", HEADINGS[L].certifications),
-    ...list.map((c, i) => ({
-      id: `crt-${c.id}`,
-      el: (
-        <div className={`blk row-blk${i === list.length - 1 ? " entry-end" : ""}`}>
-          <div className="row">
-            <span>
-              <span className="strong">{clean(c.name)}</span>
-              {c.issuer.trim() && `, ${clean(c.issuer)}`}
-            </span>
-            {c.date.trim() && <span className="date">{fmtMonth(c.date, L)}</span>}
+  projects: (cv, style) => {
+    const L = cv.settings.lang;
+    const list = cv.projects.filter((p) => p.name.trim());
+    if (!list.length) return [];
+    return [
+      title("prj", HEADINGS[L].projects),
+      ...list.flatMap((p) =>
+        entry(
+          {
+            id: `prj-${p.id}`,
+            primary: clean(p.name),
+            secondary: style === "ats" ? clean(p.link) : "",
+            link: style === "ats" ? undefined : clean(p.link) || undefined,
+            place: "",
+            date: fmtMonth(p.date, L),
+          },
+          lines(p.bullets),
+          style,
+        ),
+      ),
+    ];
+  },
+
+  skills: (cv, _style, side) => {
+    const L = cv.settings.lang;
+    const list = cv.skills.filter((s) => s.items.trim());
+    if (!list.length) return [];
+    if (side) {
+      return [
+        title("skl", HEADINGS[L].skills),
+        ...list.map((s, i) => ({
+          id: `skl-${s.id}`,
+          el: (
+            <div className={`blk side-item${i === list.length - 1 ? " entry-end" : ""}`}>
+              {s.name.trim() && <p className="label">{clean(s.name)}</p>}
+              <div className="chips">
+                {items(s.items).map((it, j) => (
+                  <span className="chip" key={j}>
+                    {it}
+                  </span>
+                ))}
+              </div>
+            </div>
+          ),
+        })),
+      ];
+    }
+    return [
+      title("skl", HEADINGS[L].skills),
+      ...list.map((s, i) => ({
+        id: `skl-${s.id}`,
+        el: (
+          <div className={`blk kv${i === list.length - 1 ? " entry-end" : ""}`}>
+            <p>
+              {s.name.trim() && <span className="strong">{clean(s.name)}: </span>}
+              {items(s.items).join(", ")}
+            </p>
           </div>
-        </div>
-      ),
-    })),
+        ),
+      })),
+    ];
+  },
+
+  languages: (cv, _style, side) => {
+    const L = cv.settings.lang;
+    const list = cv.languages.filter((l) => l.name.trim());
+    if (!list.length) return [];
+    if (side) {
+      return [
+        title("lng", HEADINGS[L].languages),
+        ...list.map((l, i) => ({
+          id: `lng-${l.id}`,
+          el: (
+            <div className={`blk side-item${i === list.length - 1 ? " entry-end" : ""}`}>
+              <p>
+                <span className="strong">{clean(l.name)}</span>
+              </p>
+              {l.level.trim() && <p className="muted">{clean(l.level)}</p>}
+            </div>
+          ),
+        })),
+      ];
+    }
+    return [
+      title("lng", HEADINGS[L].languages),
+      {
+        id: "lng-all",
+        el: (
+          <div className="blk kv entry-end">
+            <p>
+              {list.map((l, i) => (
+                <span key={l.id}>
+                  {i > 0 && ", "}
+                  <span className="strong">{clean(l.name)}</span>
+                  {l.level.trim() && ` (${clean(l.level)})`}
+                </span>
+              ))}
+            </p>
+          </div>
+        ),
+      },
+    ];
+  },
+
+  certifications: (cv, style, side) => {
+    const L = cv.settings.lang;
+    const list = cv.certifications.filter((c) => c.name.trim());
+    if (!list.length) return [];
+    if (side) {
+      return [
+        title("crt", HEADINGS[L].certifications),
+        ...list.map((c, i) => ({
+          id: `crt-${c.id}`,
+          el: (
+            <div className={`blk side-item${i === list.length - 1 ? " entry-end" : ""}`}>
+              <p>
+                <span className="strong">{clean(c.name)}</span>
+              </p>
+              <p className="muted">{[clean(c.issuer), fmtMonth(c.date, L)].filter(Boolean).join(" · ")}</p>
+            </div>
+          ),
+        })),
+      ];
+    }
+    if (style === "left") {
+      return [
+        title("crt", HEADINGS[L].certifications),
+        ...list.flatMap((c) =>
+          entry({ id: `crt-${c.id}`, primary: clean(c.name), secondary: clean(c.issuer), place: "", date: fmtMonth(c.date, L) }, [], style),
+        ),
+      ];
+    }
+    return [
+      title("crt", HEADINGS[L].certifications),
+      ...list.map((c, i) => ({
+        id: `crt-${c.id}`,
+        el: (
+          <div className={`blk row-blk${i === list.length - 1 ? " entry-end" : ""}`}>
+            <div className="row">
+              <span>
+                <span className="strong">{clean(c.name)}</span>
+                {c.issuer.trim() && `, ${clean(c.issuer)}`}
+              </span>
+              {c.date.trim() && <span className="date">{fmtMonth(c.date, L)}</span>}
+            </div>
+          </div>
+        ),
+      })),
+    ];
+  },
+};
+
+function customSection(cv: CV, id: string, style: HeadStyle): Block[] {
+  const sec = cv.custom.find((c) => c.id === id);
+  if (!sec || !sec.title.trim()) return [];
+  const list = sec.entries.filter((e) => e.title.trim() || e.bullets.trim());
+  if (!list.length) return [];
+  const L = cv.settings.lang;
+  return [
+    title(`cus-${sec.id}`, clean(sec.title)),
+    ...list.flatMap((e) =>
+      e.title.trim()
+        ? entry({ id: `cus-${e.id}`, primary: clean(e.title), secondary: clean(e.subtitle), place: "", date: fmtMonth(e.date, L) }, lines(e.bullets), style)
+        : paragraphs(`cus-${e.id}`, e.bullets),
+    ),
   ];
 }
 
-/* ------------------------------------------------------------------ */
+function section(cv: CV, key: string, side: boolean): Block[] {
+  const style = HEAD_STYLE[cv.settings.template];
+  if (key.startsWith("custom:")) return customSection(cv, key.slice(7), style);
+  return SECTIONS[key]?.(cv, style, side) ?? [];
+}
 
-function classic(cv: CV): Columns {
+/* ---------------- headers ---------------- */
+
+function header(cv: CV, withContact: boolean, sep: string): Block {
   const p = cv.personal;
-  const L = cv.settings.lang;
-  const contacts = contactItems(cv);
-  const header: Block = {
+  const contacts = withContact ? contactItems(cv) : [];
+  return {
     id: "hdr",
     el: (
       <div className="blk header">
-        <h1>{clean(p.fullName) || HEADINGS[cv.settings.lang].yourName}</h1>
-        {p.title.trim() && <div className="headline">{clean(p.title)}</div>}
-        {contacts.length > 0 && (
-          <div className="contact">
-            {contacts.map((c, i) => (
-              <span key={c.key}>
-                {i > 0 && <span className="sep"> · </span>}
-                <Link {...c} />
-              </span>
-            ))}
-          </div>
-        )}
+        <div className="header-in">
+          <h1>{clean(p.fullName) || HEADINGS[cv.settings.lang].yourName}</h1>
+          {p.title.trim() && <div className="headline">{clean(p.title)}</div>}
+          {contacts.length > 0 && (
+            <div className="contact">
+              {contacts.map((c, i) => (
+                <span key={c.key}>
+                  {i > 0 && <span className="sep">{sep}</span>}
+                  <Link {...c} />
+                </span>
+              ))}
+            </div>
+          )}
+        </div>
       </div>
     ),
   };
-  const summary = cv.summary.trim() ? [title("sum", HEADINGS[L].summary), ...paragraphs("sum", cv.summary)] : [];
-  return {
-    main: [
-      header,
-      ...summary,
-      ...experience(cv, "classic"),
-      ...education(cv, "classic"),
-      ...skillsInline(cv),
-      ...projects(cv, "classic"),
-      ...certificationsInline(cv),
-      ...languagesInline(cv),
-    ],
-  };
 }
 
-function modern(cv: CV): Columns {
-  const p = cv.personal;
-  const L = cv.settings.lang;
-  const H = HEADINGS[L];
+function sidebarTop(cv: CV): Block[] {
   const side: Block[] = [];
-  if (p.photo && cv.settings.showPhoto) {
+  if (cv.personal.photo && cv.settings.showPhoto) {
     side.push({
       id: "photo",
       el: (
         <div className="blk photo">
-          <img src={p.photo} alt="" />
+          <img src={cv.personal.photo} alt="" />
         </div>
       ),
     });
   }
   const contacts = contactItems(cv);
   if (contacts.length) {
-    side.push(title("con", H.contact));
+    side.push(title("con", HEADINGS[cv.settings.lang].contact));
     contacts.forEach((c, i) =>
       side.push({
         id: `con-${c.key}`,
@@ -344,125 +457,58 @@ function modern(cv: CV): Columns {
       }),
     );
   }
-  const skills = cv.skills.filter((s) => s.items.trim());
-  if (skills.length) {
-    side.push(title("skl", H.skills));
-    skills.forEach((s, i) =>
-      side.push({
-        id: `skl-${s.id}`,
-        el: (
-          <div className={`blk side-item${i === skills.length - 1 ? " entry-end" : ""}`}>
-            {s.name.trim() && <p className="label">{clean(s.name)}</p>}
-            <div className="chips">
-              {items(s.items).map((it, j) => (
-                <span className="chip" key={j}>
-                  {it}
-                </span>
-              ))}
-            </div>
-          </div>
-        ),
-      }),
-    );
-  }
-  const langs = cv.languages.filter((l) => l.name.trim());
-  if (langs.length) {
-    side.push(title("lng", H.languages));
-    langs.forEach((l, i) =>
-      side.push({
-        id: `lng-${l.id}`,
-        el: (
-          <div className={`blk side-item${i === langs.length - 1 ? " entry-end" : ""}`}>
-            <p>
-              <span className="strong">{clean(l.name)}</span>
-            </p>
-            {l.level.trim() && <p className="muted">{clean(l.level)}</p>}
-          </div>
-        ),
-      }),
-    );
-  }
-  const certs = cv.certifications.filter((c) => c.name.trim());
-  if (certs.length) {
-    side.push(title("crt", H.certifications));
-    certs.forEach((c, i) =>
-      side.push({
-        id: `crt-${c.id}`,
-        el: (
-          <div className={`blk side-item${i === certs.length - 1 ? " entry-end" : ""}`}>
-            <p>
-              <span className="strong">{clean(c.name)}</span>
-            </p>
-            <p className="muted">{[clean(c.issuer), fmtMonth(c.date, L)].filter(Boolean).join(" · ")}</p>
-          </div>
-        ),
-      }),
-    );
-  }
-
-  const header: Block = {
-    id: "hdr",
-    el: (
-      <div className="blk header">
-        <h1>{clean(p.fullName) || HEADINGS[cv.settings.lang].yourName}</h1>
-        {p.title.trim() && <div className="headline">{clean(p.title)}</div>}
-      </div>
-    ),
-  };
-  const summary = cv.summary.trim() ? [title("sum", H.profile), ...paragraphs("sum", cv.summary)] : [];
-  return {
-    side,
-    main: [header, ...summary, ...experience(cv, "modern"), ...education(cv, "modern"), ...projects(cv, "modern")],
-  };
+  return side;
 }
 
-function ats(cv: CV): Columns {
-  const p = cv.personal;
-  const L = cv.settings.lang;
-  const contacts = contactItems(cv);
-  const header: Block = {
-    id: "hdr",
-    el: (
-      <div className="blk header">
-        <h1>{clean(p.fullName) || HEADINGS[cv.settings.lang].yourName}</h1>
-        {p.title.trim() && <div className="headline">{clean(p.title)}</div>}
-        {contacts.length > 0 && (
-          <div className="contact">
-            {contacts.map((c, i) => (
-              <span key={c.key}>
-                {i > 0 && <span className="sep"> | </span>}
-                <Link {...c} />
-              </span>
-            ))}
-          </div>
-        )}
-      </div>
-    ),
-  };
-  const summary = cv.summary.trim() ? [title("sum", HEADINGS[L].summary), ...paragraphs("sum", cv.summary)] : [];
-  return {
-    main: [
-      header,
-      ...summary,
-      ...skillsInline(cv),
-      ...experience(cv, "ats"),
-      ...education(cv, "ats"),
-      ...certificationsInline(cv),
-      ...projects(cv, "ats"),
-      ...languagesInline(cv),
-    ],
-  };
-}
+export const SEP: Record<TemplateId, string> = {
+  classic: " · ",
+  modern: " · ",
+  ats: " | ",
+  academic: " · ",
+  executive: "  |  ",
+  europass: " · ",
+};
 
 export function buildColumns(cv: CV): Columns {
-  switch (cv.settings.template) {
-    case "modern":
-      return modern(cv);
-    case "ats":
-      return ats(cv);
-    default:
-      return classic(cv);
+  const tpl = cv.settings.template;
+  const order = sectionOrder(cv).filter((k) => !cv.settings.hidden.includes(k));
+  if (SIDEBAR_TEMPLATES.includes(tpl)) {
+    const side = [...sidebarTop(cv), ...order.filter((k) => SIDE_SECTIONS.includes(k)).flatMap((k) => section(cv, k, true))];
+    const main = [header(cv, false, ""), ...order.filter((k) => !SIDE_SECTIONS.includes(k)).flatMap((k) => section(cv, k, false))];
+    return { side, main };
   }
+  return { main: [header(cv, true, SEP[tpl]), ...order.flatMap((k) => section(cv, k, false))] };
 }
 
-export const TEMPLATE_IDS = ["classic", "modern", "ats"] as const;
+/* ---------------- cover letter ---------------- */
+
+export function buildLetter(cv: CV): Columns {
+  const tpl = cv.settings.template;
+  const l = cv.letter;
+  const para = (id: string, text: string, cls: string): Block => ({
+    id,
+    el: (
+      <div className={`blk ${cls}`}>
+        <p>{text}</p>
+      </div>
+    ),
+  });
+  const body = l.body
+    .split(/\n\s*\n/)
+    .map(clean)
+    .filter(Boolean);
+  const blocks: Block[] = [];
+  const recip = lines(l.recipient);
+  if (l.date.trim()) blocks.push(para("l-date", clean(l.date), "l-date"));
+  recip.forEach((r, i) => blocks.push(para(`l-r${i}`, r, `l-recip${i === recip.length - 1 ? " l-gap" : ""}`)));
+  if (l.subject.trim()) blocks.push(para("l-subj", clean(l.subject), "l-subj"));
+  if (l.greeting.trim()) blocks.push(para("l-greet", clean(l.greeting), "l-par"));
+  body.forEach((b, i) => blocks.push(para(`l-b${i}`, b, "l-par")));
+  if (l.closing.trim()) blocks.push(para("l-close", clean(l.closing), "l-close"));
+  blocks.push(para("l-sign", clean(cv.personal.fullName) || HEADINGS[cv.settings.lang].yourName, "l-sign"));
+
+  if (SIDEBAR_TEMPLATES.includes(tpl)) {
+    return { side: sidebarTop(cv), main: [header(cv, false, ""), ...blocks] };
+  }
+  return { main: [header(cv, true, SEP[tpl]), ...blocks] };
+}

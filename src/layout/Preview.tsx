@@ -1,7 +1,7 @@
 import { forwardRef, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import type { CV } from "../types";
-import { buildColumns, type Block } from "../templates/blocks";
+import { buildColumns, buildLetter, SIDEBAR_TEMPLATES, type Block } from "../templates/blocks";
 import { LEVELS, PAPER, densityVars } from "./density";
 import { paginate } from "./paginate";
 
@@ -17,6 +17,7 @@ export interface PreviewHandle {
 
 interface Props {
   cv: CV;
+  kind?: "cv" | "letter";
   onLayout?: (l: Layout) => void;
 }
 
@@ -54,8 +55,9 @@ function pageStyle(cv: CV, level: number): CSSProperties {
   } as CSSProperties;
 }
 
-function Page({ cv, level, side, main, byId, measure }: {
+function Page({ cv, kind, level, side, main, byId, measure }: {
   cv: CV;
+  kind: string;
   level: number;
   side?: Block[];
   main: Block[];
@@ -70,15 +72,15 @@ function Page({ cv, level, side, main, byId, measure }: {
       </div>
     ));
   return (
-    <div className={`page tpl-${tpl}${measure ? " measure" : ""}`} style={pageStyle(cv, level)} lang={cv.settings.lang}>
-      {tpl === "modern" && <div className="col side">{render(side ?? [])}</div>}
+    <div className={`page tpl-${tpl}${kind === "letter" ? " letter" : ""}${measure ? " measure" : ""}`} style={pageStyle(cv, level)} lang={cv.settings.lang}>
+      {SIDEBAR_TEMPLATES.includes(tpl) && <div className="col side">{render(side ?? [])}</div>}
       <div className="col main">{render(main)}</div>
     </div>
   );
 }
 
-export const Preview = forwardRef<PreviewHandle, Props>(function Preview({ cv, onLayout }, ref) {
-  const cols = useMemo(() => buildColumns(cv), [cv]);
+export const Preview = forwardRef<PreviewHandle, Props>(function Preview({ cv, kind = "cv", onLayout }, ref) {
+  const cols = useMemo(() => (kind === "letter" ? buildLetter(cv) : buildColumns(cv)), [cv, kind]);
   const byId = useMemo(() => {
     const m = new Map<string, Block>();
     for (const b of [...(cols.side ?? []), ...cols.main]) m.set(b.id, b);
@@ -158,14 +160,14 @@ export const Preview = forwardRef<PreviewHandle, Props>(function Preview({ cv, o
   return (
     <div className="preview-frame" ref={frameRef}>
       <div className="measure-root" ref={measureRef} aria-hidden="true">
-        <Page cv={cv} level={0} side={cols.side} main={cols.main} measure />
+        <Page cv={cv} kind={kind} level={0} side={cols.side} main={cols.main} measure />
       </div>
       <div className="pages" ref={pagesRef} style={{ width: paper.w * scale }}>
         {layout &&
           layout.pages.map((p, i) => (
             <div key={i} className="page-slot" style={{ width: paper.w * scale, height: paper.h * scale }}>
               <div className="page-scale" style={{ transform: `scale(${scale})` }}>
-                <Page cv={cv} level={layout.level} side={pick(p.side)} main={pick(p.main)} />
+                <Page cv={cv} kind={kind} level={layout.level} side={pick(p.side)} main={pick(p.main)} />
               </div>
               <div className="page-no">
                 {i + 1} / {layout.pages.length}

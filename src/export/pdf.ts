@@ -90,11 +90,13 @@ function transformText(s: string, cs: CSSStyleDeclaration, lang: string): string
   }
 }
 
-export async function exportPdf(pages: HTMLElement[], paper: Paper, filename: string, author: string) {
+export async function exportPdf(pages: HTMLElement[], paper: Paper, filename: string, author: string, title: string) {
   const P = PAPER[paper];
   const doc = new jsPDF({ unit: "pt", format: [P.ptW, P.ptH], compress: true });
   await registerFonts(doc);
-  doc.setProperties({ title: author ? `${author} – CV` : "CV", author, creator: "Open Vitae" });
+  doc.setProperties({ title, author, creator: "Open Vitae" });
+  doc.setLanguage((pages[0]?.getAttribute("lang") === "tr" ? "tr-TR" : "en-US") as Parameters<typeof doc.setLanguage>[0]);
+  doc.setDisplayMode("fullwidth", "continuous");
 
   pages.forEach((page, idx) => {
     if (idx > 0) doc.addPage([P.ptW, P.ptH]);

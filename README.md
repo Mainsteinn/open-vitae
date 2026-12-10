@@ -22,9 +22,23 @@ your browser's local storage.
   preview so the file matches what you see.
 - **Word (.docx) export**: an editable document with real headings, bullet
   lists and tab-aligned dates.
+- **Six layouts**: Classic, Modern, ATS Minimal, Academic, Executive and a
+  Europass-style layout with dates in a left column.
+- **Check step**: a quality score with concrete hints (numbers in bullet
+  points, weak phrases, length, missing contact details) and a job advert
+  match that lists which key terms of an advert the CV already mentions.
+- **Sections**: reorder or hide sections and add your own (volunteering,
+  awards, publications, references…).
+- **Cover letter** in the same design, from a local draft built from the CV,
+  exported as PDF or Word.
+- **Several CVs** side by side, with duplicate, rename and delete.
+- **Import** from Open Vitae data, a PDF (for example a LinkedIn profile
+  export) or a Word file. Reading happens in the browser.
+- **Share link**: the CV travels compressed inside the link fragment, which
+  never reaches a server. The photo is left out.
+- **Works offline** as an installable web app.
 - Interface and CV headings in English or Turkish; A4 or US Letter; accent
   colours; optional round photo (Modern layout).
-- Save and import your data as a JSON file.
 
 ## Fonts
 

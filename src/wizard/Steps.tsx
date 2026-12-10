@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
 import { uid, type CV, type CvLang, type Paper, type TemplateId } from "../types";
 import { Area, Field, ListEditor } from "./fields";
-import { TEMPLATE_IDS } from "../templates/blocks";
+import { CustomSections, SectionOrder } from "./Sections";
+import { SIDEBAR_TEMPLATES, TEMPLATE_IDS } from "../templates/blocks";
 import { useT } from "../i18n";
 import { LEVELS } from "../layout/density";
 
@@ -253,6 +254,7 @@ function ExtrasStep({ cv, update }: StepProps) {
           </>
         )}
       />
+      <CustomSections cv={cv} update={update} />
     </>
   );
 }
@@ -321,6 +323,7 @@ export function DesignStep({ cv, update, onPdf, onDocx, busy }: StepProps & { on
             <option value="letter">US Letter</option>
           </select>
         </label>
+        <SectionOrder cv={cv} update={update} />
         <label className="field wide">
           <span className="flabel">{t.textSize}</span>
           <select value={String(s.fit)} onChange={(e) => set("fit", e.target.value === "auto" ? "auto" : Number(e.target.value))}>
@@ -332,7 +335,7 @@ export function DesignStep({ cv, update, onPdf, onDocx, busy }: StepProps & { on
             ))}
           </select>
         </label>
-        {s.template === "modern" && cv.personal.photo && (
+        {SIDEBAR_TEMPLATES.includes(s.template) && cv.personal.photo && (
           <label className="check wide">
             <input type="checkbox" checked={s.showPhoto} onChange={(e) => set("showPhoto", e.target.checked)} />
             {t.showPhoto}
