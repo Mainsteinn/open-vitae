@@ -1,0 +1,121 @@
+/* CV page styles. Everything a page shows must be real DOM text, borders,
+   backgrounds or <img>: the PDF export redraws exactly those. No ::before
+   content, gradients, shadows or justified text on the page. */
+
+@font-face { font-family: "Carlito"; src: url("/fonts/Carlito-400Regular.ttf"); font-weight: 400; font-style: normal; }
+@font-face { font-family: "Carlito"; src: url("/fonts/Carlito-400Regular_Italic.ttf"); font-weight: 400; font-style: italic; }
+@font-face { font-family: "Carlito"; src: url("/fonts/Carlito-700Bold.ttf"); font-weight: 700; font-style: normal; }
+@font-face { font-family: "Carlito"; src: url("/fonts/Carlito-700Bold_Italic.ttf"); font-weight: 700; font-style: italic; }
+@font-face { font-family: "Caladea"; src: url("/fonts/Caladea-400Regular.ttf"); font-weight: 400; font-style: normal; }
+@font-face { font-family: "Caladea"; src: url("/fonts/Caladea-400Regular_Italic.ttf"); font-weight: 400; font-style: italic; }
+@font-face { font-family: "Caladea"; src: url("/fonts/Caladea-700Bold.ttf"); font-weight: 700; font-style: normal; }
+@font-face { font-family: "Caladea"; src: url("/fonts/Caladea-700Bold_Italic.ttf"); font-weight: 700; font-style: italic; }
+@font-face { font-family: "Arimo"; src: url("/fonts/Arimo-400Regular.ttf"); font-weight: 400; font-style: normal; }
+@font-face { font-family: "Arimo"; src: url("/fonts/Arimo-400Regular_Italic.ttf"); font-weight: 400; font-style: italic; }
+@font-face { font-family: "Arimo"; src: url("/fonts/Arimo-700Bold.ttf"); font-weight: 700; font-style: normal; }
+@font-face { font-family: "Arimo"; src: url("/fonts/Arimo-700Bold_Italic.ttf"); font-weight: 700; font-style: italic; }
+
+.page {
+  width: var(--pw);
+  height: var(--ph);
+  background: #ffffff;
+  color: #1f2430;
+  display: flex;
+  overflow: hidden;
+  position: relative;
+  font-size: var(--fs);
+  line-height: var(--lh);
+  text-align: left;
+  font-kerning: none;
+  font-variant-ligatures: none;
+  -webkit-font-smoothing: antialiased;
+}
+.page.measure { height: auto; overflow: visible; }
+.page * { box-sizing: border-box; }
+.page p, .page h1, .page h2 { margin: 0; font-weight: inherit; }
+.page a { color: inherit; text-decoration: none; }
+.page .bwrap, .page .blk { display: flow-root; }
+.page .strong { font-weight: 700; }
+.page .col.main {
+  flex: 1;
+  min-width: 0;
+  padding: calc(var(--m) * 46px) calc(var(--m) * 54px);
+}
+
+.page .row { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; }
+.page .row > :first-child { min-width: 0; }
+.page .date, .page .place { white-space: nowrap; flex-shrink: 0; }
+.page .bullet { display: flex; gap: 0.55em; padding: calc(var(--g) * 1.5px) 0 0 0.3em; }
+.page .bullet .dot { flex-shrink: 0; }
+.page .bullet .btxt { min-width: 0; }
+.page .entry-head { padding-top: calc(var(--g) * 2px); }
+.page .entry-end { padding-bottom: calc(var(--g) * 9px); }
+.page .para { padding-bottom: calc(var(--g) * 5px); }
+.page .kv { padding-bottom: calc(var(--g) * 2px); }
+.page .kv.entry-end, .page .row-blk.entry-end { padding-bottom: calc(var(--g) * 9px); }
+.page .row-blk { padding-bottom: calc(var(--g) * 2px); }
+.page .sec-title { padding-top: calc(var(--g) * 6px); padding-bottom: calc(var(--g) * 6px); }
+
+/* ---------- Classic ---------- */
+.tpl-classic { font-family: "Caladea", Cambria, Georgia, serif; color: #23262d; }
+.tpl-classic .header { text-align: center; padding-bottom: calc(var(--g) * 12px); }
+.tpl-classic h1 { font-size: 2.35em; line-height: 1.15; font-weight: 700; color: #15171c; }
+.tpl-classic .headline { font-size: 1.15em; color: var(--accent); padding-top: calc(var(--g) * 2px); }
+.tpl-classic .contact { font-size: 0.92em; color: #4a4f5a; padding-top: calc(var(--g) * 5px); }
+.tpl-classic .sec-title h2 {
+  font-size: 1.05em;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--accent);
+  border-bottom: 1px solid var(--accent);
+  padding-bottom: 2px;
+}
+.tpl-classic .sub { font-style: italic; color: #4a4f5a; }
+.tpl-classic .date { color: #4a4f5a; }
+
+/* ---------- Modern ---------- */
+.tpl-modern { font-family: "Carlito", Calibri, "Segoe UI", sans-serif; color: #222831; }
+.tpl-modern .col.side {
+  width: 31%;
+  flex-shrink: 0;
+  background: var(--tint);
+  padding: calc(var(--m) * 40px) calc(var(--m) * 24px);
+  font-size: 0.93em;
+}
+.tpl-modern .col.main { padding: calc(var(--m) * 40px) calc(var(--m) * 40px); }
+.tpl-modern .header { padding-bottom: calc(var(--g) * 10px); }
+.tpl-modern h1 { font-size: 2.6em; line-height: 1.1; font-weight: 700; color: var(--accent); }
+.tpl-modern .headline { font-size: 1.25em; color: #4a515e; padding-top: calc(var(--g) * 3px); }
+.tpl-modern .sec-title h2 {
+  font-size: 1em;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--accent);
+}
+.tpl-modern .col.main .sec-title h2 { border-bottom: 2px solid var(--accent); padding-bottom: 2px; }
+.tpl-modern .sub { color: #4a515e; }
+.tpl-modern .date { color: #5b6270; }
+.tpl-modern .photo { padding-bottom: calc(var(--g) * 12px); text-align: center; }
+.tpl-modern .photo img { width: 72%; aspect-ratio: 1; display: inline-block; vertical-align: top; }
+.tpl-modern .side-item { padding-bottom: calc(var(--g) * 4px); overflow-wrap: anywhere; }
+.tpl-modern .side-item.entry-end { padding-bottom: calc(var(--g) * 10px); }
+.tpl-modern .label { font-weight: 700; padding-bottom: 2px; }
+.tpl-modern .muted { color: #5b6270; }
+.tpl-modern .chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.tpl-modern .chip { background: #ffffff; border-radius: 3px; padding: 1px 6px; line-height: 1.3; }
+
+/* ---------- ATS Minimal ---------- */
+.tpl-ats { font-family: "Arimo", Arial, Helvetica, sans-serif; color: #000000; }
+.tpl-ats .header { padding-bottom: calc(var(--g) * 8px); }
+.tpl-ats h1 { font-size: 2em; line-height: 1.15; font-weight: 700; }
+.tpl-ats .headline { font-size: 1.1em; padding-top: calc(var(--g) * 2px); }
+.tpl-ats .contact { font-size: 0.95em; padding-top: calc(var(--g) * 3px); }
+.tpl-ats .sec-title h2 {
+  font-size: 1.05em;
+  font-weight: 700;
+  text-transform: uppercase;
+  border-bottom: 1px solid #000000;
+  padding-bottom: 1px;
+}

@@ -1,0 +1,30 @@
+{
+  "name": "open-vitae",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "fonts": "node scripts/copy-fonts.mjs",
+    "dev": "npm run fonts && vite",
+    "build": "npm run fonts && tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "node scripts/smoke.mjs"
+  },
+  "dependencies": {
+    "docx": "^9.16.2",
+    "jspdf": "^4.2.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@expo-google-fonts/arimo": "^0.4.3",
+    "@expo-google-fonts/caladea": "^0.4.2",
+    "@expo-google-fonts/carlito": "^0.4.1",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2"
+  }
+}
