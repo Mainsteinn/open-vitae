@@ -57,14 +57,6 @@ npm run build    # type-check and build into dist/
 `scripts/smoke.mjs` loads the sample CV in every layout and exports PDF and
 Word files with Playwright (run `npx vite preview --port 4173` first).
 
-## Deployment
-
-`.github/workflows/deploy.yml` builds on every push and deploys `dist/` to
-Cloudflare Pages from `main` when the repository has the
-`CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` secrets. The Pages
-project name defaults to `open-vitae` and can be changed with the
-`PAGES_PROJECT` repository variable.
-
 ## License
 
 MIT © 2026 Mainstein. Fonts are under the SIL Open Font License.
