@@ -1,50 +1,48 @@
-# Open Vitae
+<p align="center">
+  <img src="public/favicon.svg" width="72" alt="Open Vitae logo">
+</p>
 
-A CV builder that runs entirely in the browser. Fill in your details step by
-step, watch them flow into a professional layout, and download the result as
-PDF or Word. Nothing is uploaded and there is no sign-up: your data stays in
-your browser's local storage.
+<h1 align="center">Open Vitae</h1>
+
+<p align="center">
+  A CV builder that runs entirely in your browser.<br>
+  Fill in your details step by step and download a polished PDF or Word file. No sign-up, nothing uploaded.
+</p>
+
+<p align="center">
+  <a href="https://open-vitae.pages.dev"><strong>Open the app</strong></a> ·
+  <a href="#features">Features</a> ·
+  <a href="#development">Development</a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/Mainsteinn/open-vitae/actions/workflows/deploy.yml"><img alt="Deploy" src="https://github.com/Mainsteinn/open-vitae/actions/workflows/deploy.yml/badge.svg"></a>
+  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-lightgrey"></a>
+  <img alt="Languages: English, Turkish" src="https://img.shields.io/badge/languages-EN%20%C2%B7%20TR-1f3a5f">
+  <img alt="Export: PDF and Word" src="https://img.shields.io/badge/export-PDF%20%C2%B7%20Word-1f3a5f">
+  <img alt="Works offline" src="https://img.shields.io/badge/works-offline-1f3a5f">
+</p>
+
+<p align="center">
+  <img src="docs/editor.webp" width="820" alt="Step-by-step editor next to a live CV preview">
+</p>
 
 ## Features
 
-- **Step-by-step wizard**: personal details, summary, experience, education,
-  skills and languages, projects and certifications, then design.
-- **Three layouts recruiters prefer**
-  - *Classic*: reverse-chronological, single column, serif type.
-  - *Modern*: two columns with a sidebar for contact, skills and languages.
-  - *ATS Minimal*: plain single column with standard headings, built for
-    applicant tracking systems.
-- **Live preview with automatic layout**: the CV is split into blocks that
-  are never broken across pages; headings and entry titles stay with what
-  follows them. Auto fit chooses the most comfortable text size that still
-  gives the fewest pages, so the layout tightens step by step as content grows.
-- **PDF export** with embedded fonts and real, selectable text, drawn from the
-  preview so the file matches what you see.
-- **Word (.docx) export**: an editable document with real headings, bullet
-  lists and tab-aligned dates.
-- **Six layouts**: Classic, Modern, ATS Minimal, Academic, Executive and a
-  Europass-style layout with dates in a left column.
-- **Check step**: a quality score with concrete hints (numbers in bullet
-  points, weak phrases, length, missing contact details) and a job advert
-  match that lists which key terms of an advert the CV already mentions.
-- **Sections**: reorder or hide sections and add your own (volunteering,
-  awards, publications, references…).
-- **Cover letter** in the same design, from a local draft built from the CV,
-  exported as PDF or Word.
-- **Several CVs** side by side, with duplicate, rename and delete.
-- **Import** from Open Vitae data, a PDF (for example a LinkedIn profile
-  export) or a Word file. Reading happens in the browser.
-- **Share link**: the CV travels compressed inside the link fragment, which
-  never reaches a server. The photo is left out.
-- **Works offline** as an installable web app.
-- Interface and CV headings in English or Turkish; A4 or US Letter; accent
-  colours; optional round photo (Modern layout).
+| | |
+| --- | --- |
+| **Guided input** | Eight steps: personal details, summary, experience, education, skills, extras, check and design · reorder or hide sections, add your own (volunteering, awards, publications…) |
+| **Six layouts** | Classic, Modern (two columns), ATS Minimal, Academic, Executive and Europass style · accent colours, A4 or US Letter, optional photo |
+| **Automatic layout** | Entries are never split across pages and headings stay with what follows · auto fit picks the most comfortable text size that still gives the fewest pages |
+| **Export** | PDF with embedded fonts and selectable text, drawn from the preview · editable Word (.docx) with real headings and lists |
+| **Check** | Quality score with concrete hints · job advert match that shows which key terms the CV already covers |
+| **More** | Cover letter in the same design · several CVs side by side · import from PDF (e.g. a LinkedIn export) or Word · share link that keeps the CV in the link itself · installable, works offline |
+| **Private** | Everything stays in your browser's storage · interface and CV headings in English or Turkish |
 
-## Fonts
-
-The preview and PDF use Caladea, Carlito and Arimo (SIL Open Font License),
-which are metric-compatible with Cambria, Calibri and Arial. The Word export
-uses those Office fonts, so line breaks come out alike in both files.
+<p align="center">
+  <img src="docs/design.webp" width="560" alt="Choosing a layout: the Modern two-column CV">
+  <img src="docs/phone.webp" width="200" alt="CV preview on a phone">
+</p>
 
 ## Development
 
@@ -54,9 +52,10 @@ npm run dev      # local server
 npm run build    # type-check and build into dist/
 ```
 
-`scripts/smoke.mjs` loads the sample CV in every layout and exports PDF and
-Word files with Playwright (run `npx vite preview --port 4173` first).
+`scripts/smoke.mjs` loads the sample CV in every layout and exports PDF and Word files with Playwright (run `npx vite preview --port 4173` first). Pushing to `main` deploys to Cloudflare Pages.
+
+The preview and PDF use Caladea, Carlito and Arimo, which are metric-compatible with Cambria, Calibri and Arial; the Word export uses those Office fonts, so line breaks match in both files.
 
 ## License
 
-MIT © 2026 Mainstein. Fonts are under the SIL Open Font License.
+The code is released under the [MIT License](LICENSE), © 2026 Mainstein. Fonts are under the SIL Open Font License.
