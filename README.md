@@ -66,7 +66,7 @@ The app works **fully offline**. The whole builder is packed into the APK, and t
 
 The app requests no Android permissions and keeps its data out of backups and device transfers. Every file the page loads is served from inside the APK under Android's reserved local address; any other request is refused, and without the internet permission the system would block it anyway. The page carries the same Content Security Policy as the website, cookies are off, Safe Browsing lookups and WebView metrics are off, and the web view cannot read your files. The page reaches the app only through two checked functions: save a PDF, Word or JSON file to Downloads, and share a CV link. Each [CI build](.github/workflows/android.yml) also fails if the APK ever asks for a permission.
 
-Release APKs are built by GitHub Actions from this repository, shrunk with R8 and signed with the project key; each release lists the APK's SHA-256. The signing certificate's SHA-256 is
+Release APKs are built by GitHub Actions from this repository, shrunk with R8 and signed with the project key. The signing certificate's SHA-256 is
 
 ```
 CF:94:18:F8:99:C4:A0:64:A9:BF:E3:1E:72:A1:B5:83:22:38:97:8B:30:10:FB:60:95:70:11:3A:08:10:16:AD
