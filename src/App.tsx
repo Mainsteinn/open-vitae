@@ -10,7 +10,7 @@ import { LEVELS } from "./layout/density";
 import { loadStore, newDoc, normalize, saveStore, type Store } from "./store";
 import { MAX_LINK, clearHash, readShared, shareLink } from "./share";
 import { qualityChecks } from "./analysis";
-import { saveBlob, shareNative } from "./native";
+import { APK_URL, inApp, saveBlob, shareNative } from "./native";
 
 const UI_KEY = "openvitae.ui";
 const CHECK_STEP = STEPS.length; // after the data steps
@@ -230,6 +230,11 @@ export default function App() {
                 <button type="button" role="menuitem" onClick={share}>
                   {UI.share}
                 </button>
+                {!inApp && (
+                  <a role="menuitem" href={APK_URL} rel="noopener" onClick={closeMenu}>
+                    {UI.androidApp}
+                  </a>
+                )}
                 <button
                   type="button"
                   role="menuitem"

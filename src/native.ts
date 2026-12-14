@@ -15,6 +15,9 @@ export const inApp = !!bridge;
 /** Share links always point at the public site, so they open anywhere. */
 export const PUBLIC_URL = "https://open-vitae.pages.dev/";
 
+/** The signed APK of the latest GitHub release, under a name that never changes. */
+export const APK_URL = "https://github.com/Mainsteinn/open-vitae/releases/latest/download/open-vitae.apk";
+
 function toBase64(bytes: Uint8Array) {
   let bin = "";
   for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));

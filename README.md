@@ -1,72 +1,80 @@
-# Open Vitae
+<p align="center">
+  <img src="public/favicon.svg" width="72" alt="Open Vitae logo">
+</p>
 
-A CV builder that runs entirely in the browser. Fill in your details step by
-step, watch them flow into a professional layout, and download the result as
-PDF or Word. Nothing is uploaded and there is no sign-up: your data stays in
-your browser's local storage.
+<h1 align="center">Open Vitae</h1>
+
+<p align="center">
+  A CV builder that runs entirely on your device, in the browser or as an offline Android app.<br>
+  Fill in your details step by step and download a polished PDF or Word file. No sign-up, nothing uploaded.
+</p>
+
+<p align="center">
+  <a href="https://open-vitae.pages.dev"><strong>Open the app</strong></a> ·
+  <a href="#android-app"><strong>Get the Android app</strong></a> ·
+  <a href="#features">Features</a> ·
+  <a href="#development">Development</a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/Mainsteinn/open-vitae/actions/workflows/deploy.yml"><img alt="Deploy" src="https://github.com/Mainsteinn/open-vitae/actions/workflows/deploy.yml/badge.svg"></a>
+  <a href="https://github.com/Mainsteinn/open-vitae/actions/workflows/android.yml"><img alt="Android build" src="https://github.com/Mainsteinn/open-vitae/actions/workflows/android.yml/badge.svg"></a>
+  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-lightgrey"></a>
+  <a href="https://github.com/Mainsteinn/open-vitae/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/Mainsteinn/open-vitae?color=1f3a5f"></a>
+  <img alt="Languages: English, Turkish" src="https://img.shields.io/badge/languages-EN%20%C2%B7%20TR-1f3a5f">
+  <img alt="Export: PDF and Word" src="https://img.shields.io/badge/export-PDF%20%C2%B7%20Word-1f3a5f">
+  <img alt="Android 8 and later" src="https://img.shields.io/badge/Android-8%2B-1f3a5f">
+</p>
+
+<p align="center">
+  <img src="docs/editor.webp" width="820" alt="Step-by-step editor next to a live CV preview">
+</p>
 
 ## Features
 
-- **Step-by-step wizard**: personal details, summary, experience, education,
-  skills and languages, projects and certifications, then design.
-- **Three layouts recruiters prefer**
-  - *Classic*: reverse-chronological, single column, serif type.
-  - *Modern*: two columns with a sidebar for contact, skills and languages.
-  - *ATS Minimal*: plain single column with standard headings, built for
-    applicant tracking systems.
-- **Live preview with automatic layout**: the CV is split into blocks that
-  are never broken across pages; headings and entry titles stay with what
-  follows them. Auto fit chooses the most comfortable text size that still
-  gives the fewest pages, so the layout tightens step by step as content grows.
-- **PDF export** with embedded fonts and real, selectable text, drawn from the
-  preview so the file matches what you see.
-- **Word (.docx) export**: an editable document with real headings, bullet
-  lists and tab-aligned dates.
-- **Six layouts**: Classic, Modern, ATS Minimal, Academic, Executive and a
-  Europass-style layout with dates in a left column.
-- **Check step**: a quality score with concrete hints (numbers in bullet
-  points, weak phrases, length, missing contact details) and a job advert
-  match that lists which key terms of an advert the CV already mentions.
-- **Sections**: reorder or hide sections and add your own (volunteering,
-  awards, publications, references…).
-- **Cover letter** in the same design, from a local draft built from the CV,
-  exported as PDF or Word.
-- **Several CVs** side by side, with duplicate, rename and delete.
-- **Import** from Open Vitae data, a PDF (for example a LinkedIn profile
-  export) or a Word file. Reading happens in the browser.
-- **Share link**: the CV travels compressed inside the link fragment, which
-  never reaches a server. The photo is left out.
-- **Works offline** as an installable web app.
-- Interface and CV headings in English or Turkish; A4 or US Letter; accent
-  colours; optional round photo (Modern layout).
+| | |
+| --- | --- |
+| **Guided input** | Eight steps: personal details, summary, experience, education, skills, extras, check and design · reorder or hide sections, add your own (volunteering, awards, publications…) |
+| **Six layouts** | Classic, Modern (two columns), ATS Minimal, Academic, Executive and Europass style · accent colours, A4 or US Letter, optional photo |
+| **Automatic layout** | Entries are never split across pages and headings stay with what follows · auto fit picks the most comfortable text size that still gives the fewest pages |
+| **Export** | PDF with embedded fonts and selectable text, drawn from the preview · editable Word (.docx) with real headings and lists |
+| **Check** | Quality score with concrete hints · job advert match that shows which key terms the CV already covers |
+| **More** | Cover letter in the same design · several CVs side by side · import from PDF (e.g. a LinkedIn export) or Word · share link that keeps the CV in the link itself |
+| **Private** | Everything stays on your device · no account, no tracking · interface and CV headings in English or Turkish · Android app with no internet access at all |
+
+<p align="center">
+  <img src="docs/design.webp" width="560" alt="Choosing a layout: the Modern two-column CV">
+  <img src="docs/phone.webp" width="200" alt="CV preview on a phone">
+</p>
 
 ## Android app
 
-`android/` holds an offline Android app (Android 8 and later). The built
-website is packed into the APK and served from there, and the app requests
-**no permissions at all, not even internet access**, so Android does not let
-it open any network connection. CVs stay in the app's private storage, which
-is left out of backups. Exports are saved to Downloads, imports use the
-system file picker, and shared CV links (`https://open-vitae.pages.dev/#cv=…`)
-open in the app from the link itself.
+<p align="center">
+  <a href="https://github.com/Mainsteinn/open-vitae/releases/latest/download/open-vitae.apk"><img alt="Download the APK" src="https://img.shields.io/badge/Download-APK-1f3a5f?style=for-the-badge&logo=android&logoColor=white" height="40"></a>
+</p>
 
-Signed APKs are attached to each GitHub release. To build one yourself (JDK 17
-and the Android SDK):
+Tap the button on your phone, or download `open-vitae-<version>.apk` from the [latest release](https://github.com/Mainsteinn/open-vitae/releases/latest), and open it. Android asks once to allow installs from your browser or file manager. Android 8 or later is needed.
 
-```sh
-npm run android:assets            # build the site into android/app/src/main/assets/www
-cd android && ./gradlew assembleRelease
+The app works **fully offline**. The whole builder is packed into the APK, and the app asks for **no permissions at all, not even internet access**, so Android does not let it open a single network connection. Your CVs never leave the phone.
+
+- PDF, Word and data exports are saved straight to **Downloads**.
+- Import a PDF, Word or Open Vitae file with the system file picker; add a photo the same way.
+- Share links open the Android share sheet, and a shared CV link (`open-vitae.pages.dev/#cv=…`) can be opened in the app: the CV travels inside the link itself.
+
+<details>
+<summary><strong>Security and signature check</strong></summary>
+
+The app requests no Android permissions and keeps its data out of backups and device transfers. Every file the page loads is served from inside the APK under Android's reserved local address; any other request is refused, and without the internet permission the system would block it anyway. The page carries the same Content Security Policy as the website, cookies are off, Safe Browsing lookups and WebView metrics are off, and the web view cannot read your files. The page reaches the app only through two checked functions: save a PDF, Word or JSON file to Downloads, and share a CV link. Each [CI build](.github/workflows/android.yml) also fails if the APK ever asks for a permission.
+
+Release APKs are built by GitHub Actions from this repository, shrunk with R8 and signed with the project key; each release lists the APK's SHA-256. The signing certificate's SHA-256 is
+
+```
+CF:94:18:F8:99:C4:A0:64:A9:BF:E3:1E:72:A1:B5:83:22:38:97:8B:30:10:FB:60:95:70:11:3A:08:10:16:AD
 ```
 
-The CI job also checks that the APK asks for no permissions. Release signing
-uses the `KEYSTORE_B64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS` and `KEY_PASSWORD`
-secrets; without them the build is signed with a debug key.
+which you can compare with `apksigner verify --print-certs open-vitae.apk`.
 
-## Fonts
-
-The preview and PDF use Caladea, Carlito and Arimo (SIL Open Font License),
-which are metric-compatible with Cambria, Calibri and Arial. The Word export
-uses those Office fonts, so line breaks come out alike in both files.
+</details>
 
 ## Development
 
@@ -76,9 +84,24 @@ npm run dev      # local server
 npm run build    # type-check and build into dist/
 ```
 
-`scripts/smoke.mjs` loads the sample CV in every layout and exports PDF and
-Word files with Playwright (run `npx vite preview --port 4173` first).
+`scripts/smoke.mjs` loads the sample CV in every layout and exports PDF and Word files with Playwright (run `npx vite preview --port 4173` first). Pushing to `main` deploys to Cloudflare Pages.
+
+The preview and PDF use Caladea, Carlito and Arimo, which are metric-compatible with Cambria, Calibri and Arial; the Word export uses those Office fonts, so line breaks match in both files.
+
+<details>
+<summary><strong>Building the Android app</strong></summary>
+
+With JDK 17 and the Android SDK:
+
+```sh
+npm run android:assets            # build the site into android/app/src/main/assets/www
+cd android && ./gradlew assembleRelease
+```
+
+Publishing a release on GitHub builds the signed APK and attaches it to the release, both as `open-vitae-<version>.apk` and as `open-vitae.apk` for the download button. Signing uses the `KEYSTORE_B64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS` and `KEY_PASSWORD` secrets; without them the build is signed with a debug key.
+
+</details>
 
 ## License
 
-MIT © 2026 Mainstein. Fonts are under the SIL Open Font License.
+The code is released under the [MIT License](LICENSE), © 2026 Mainstein. Fonts are under the SIL Open Font License.
