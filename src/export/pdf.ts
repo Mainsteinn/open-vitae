@@ -1,3 +1,4 @@
+import { saveBlob } from "../native";
 import { jsPDF } from "jspdf";
 import type { Paper } from "../types";
 import { PAPER } from "../layout/density";
@@ -200,5 +201,5 @@ export async function exportPdf(pages: HTMLElement[], paper: Paper, filename: st
     walk(page);
   });
 
-  doc.save(filename);
+  await saveBlob(doc.output("blob"), filename);
 }

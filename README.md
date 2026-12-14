@@ -40,6 +40,28 @@ your browser's local storage.
 - Interface and CV headings in English or Turkish; A4 or US Letter; accent
   colours; optional round photo (Modern layout).
 
+## Android app
+
+`android/` holds an offline Android app (Android 8 and later). The built
+website is packed into the APK and served from there, and the app requests
+**no permissions at all, not even internet access**, so Android does not let
+it open any network connection. CVs stay in the app's private storage, which
+is left out of backups. Exports are saved to Downloads, imports use the
+system file picker, and shared CV links (`https://open-vitae.pages.dev/#cv=…`)
+open in the app from the link itself.
+
+Signed APKs are attached to each GitHub release. To build one yourself (JDK 17
+and the Android SDK):
+
+```sh
+npm run android:assets            # build the site into android/app/src/main/assets/www
+cd android && ./gradlew assembleRelease
+```
+
+The CI job also checks that the APK asks for no permissions. Release signing
+uses the `KEYSTORE_B64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS` and `KEY_PASSWORD`
+secrets; without them the build is signed with a debug key.
+
 ## Fonts
 
 The preview and PDF use Caladea, Carlito and Arimo (SIL Open Font License),

@@ -9,7 +9,8 @@
     "dev": "npm run fonts && vite",
     "build": "npm run fonts && tsc --noEmit && vite build",
     "preview": "vite preview",
-    "test": "node scripts/smoke.mjs"
+    "test": "node scripts/smoke.mjs",
+    "android:assets": "npm run build && node scripts/android-assets.mjs"
   },
   "dependencies": {
     "docx": "^9.16.2",

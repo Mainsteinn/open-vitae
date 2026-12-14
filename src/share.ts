@@ -1,5 +1,6 @@
 import type { CV } from "./types";
 import { normalize } from "./store";
+import { inApp, PUBLIC_URL } from "./native";
 
 /**
  * Share links carry the CV inside the URL fragment (after #), compressed.
@@ -27,7 +28,8 @@ async function pipe(data: Uint8Array, stream: CompressionStream | DecompressionS
 export async function shareLink(cv: CV): Promise<string> {
   const slim: CV = { ...cv, personal: { ...cv.personal, photo: "" }, job: "" };
   const packed = await pipe(new TextEncoder().encode(JSON.stringify(slim)), new CompressionStream("deflate-raw"));
-  return `${location.origin}${location.pathname}${PREFIX}${b64url(packed)}`;
+  const base = inApp ? PUBLIC_URL : `${location.origin}${location.pathname}`;
+  return `${base}${PREFIX}${b64url(packed)}`;
 }
 
 export async function readShared(): Promise<CV | null> {

@@ -1,3 +1,4 @@
+import { saveBlob } from "../native";
 import {
   AlignmentType,
   BorderStyle,
@@ -46,13 +47,6 @@ const HEAD: Record<TemplateId, HeadStyle> = { classic: "two", modern: "two", exe
 
 type RunOpts = Partial<{ bold: boolean; italics: boolean; color: string; size: number; caps: boolean; spacing: number }>;
 
-function download(blob: Blob, filename: string) {
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = filename;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-}
 
 export async function exportDocx(cv: CV, level: number, filename: string, kind: "cv" | "letter" = "cv") {
   const { template: tpl, lang: L, accent, paper } = cv.settings;
@@ -507,5 +501,5 @@ export async function exportDocx(cv: CV, level: number, filename: string, kind: 
       },
     ],
   });
-  download(await Packer.toBlob(doc), filename);
+  await saveBlob(await Packer.toBlob(doc), filename);
 }

@@ -1,0 +1,9 @@
+.gradle/
+build/
+local.properties
+*.jks
+*.keystore
+.idea/
+*.iml
+# The built website, copied in before each build (see README).
+app/src/main/assets/www/

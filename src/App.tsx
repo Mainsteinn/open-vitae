@@ -10,6 +10,7 @@ import { LEVELS } from "./layout/density";
 import { loadStore, newDoc, normalize, saveStore, type Store } from "./store";
 import { MAX_LINK, clearHash, readShared, shareLink } from "./share";
 import { qualityChecks } from "./analysis";
+import { saveBlob, shareNative } from "./native";
 
 const UI_KEY = "openvitae.ui";
 const CHECK_STEP = STEPS.length; // after the data steps
@@ -128,11 +129,7 @@ export default function App() {
 
   const saveJson = () => {
     const blob = new Blob([JSON.stringify(cv, null, 2)], { type: "application/json" });
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = `${fileBase(cv, false)}.json`;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    saveBlob(blob, `${fileBase(cv, false)}.json`).catch(() => setError(UI.errFile));
   };
 
   const addDoc = (name: string, c?: CV) => {
@@ -174,6 +171,7 @@ export default function App() {
       setError(UI.shareTooLong);
       return;
     }
+    if (shareNative(url)) return;
     try {
       await navigator.clipboard.writeText(url);
       flash(UI.shareCopied);
