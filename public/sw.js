@@ -1,6 +1,6 @@
 // Offline support. Pages are fetched from the network first and fall back to
 // the cache; hashed build files and fonts are served from the cache first.
-const CACHE = "openvitae-v1";
+const CACHE = "openvitae-v2";
 const CORE = ["/", "/manifest.webmanifest", "/favicon.svg", "/icon-192.png"];
 
 self.addEventListener("install", (e) => {

@@ -191,9 +191,7 @@ export default function App() {
         </a>
         <header className="topbar">
           <div className="brand">
-            <span className="logo" aria-hidden="true">
-              OV
-            </span>
+            <img className="logo" src="/favicon.svg" alt="" width={34} height={34} />
             <span>
               <strong>{UI.appName}</strong>
               <small>{UI.tagline}</small>
