@@ -24,7 +24,9 @@ import java.util.regex.Pattern;
  * argument is checked. Nothing here reads data or sends anything anywhere.
  */
 final class AppBridge {
-    private static final Pattern NAME = Pattern.compile("[\\p{L}\\p{N}._ ()-]{1,100}\\.(pdf|docx|json)", Pattern.UNICODE_CHARACTER_CLASS);
+    // Android's regex engine matches \p{L} (any letter, e.g. Turkish) as is; it does not support
+    // the UNICODE_CHARACTER_CLASS flag and throws when given it.
+    private static final Pattern NAME = Pattern.compile("[\\p{L}\\p{N}._ ()-]{1,100}\\.(pdf|docx|json)");
     private static final int MAX_BYTES = 32 * 1024 * 1024;
 
     private final Activity activity;
