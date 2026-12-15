@@ -13,7 +13,12 @@ echo "--- crash log"
 adb logcat -d -b crash | tee crash.txt
 if [ -s crash.txt ]; then echo "::error::The app crashed on launch"; exit 1; fi
 if ! adb shell pidof "$PKG" >/dev/null; then echo "::error::The app is not running after launch"; exit 1; fi
-adb shell uiautomator dump /sdcard/ui.xml >/dev/null
-adb shell cat /sdcard/ui.xml | grep -o 'text="[^"]*"' | sed 's/text=//' | grep -v '""' | head -40 | tee ui.txt
+# A picture of the screen, printed into the log (base64) so a failure can be looked at.
+adb exec-out screencap -p > screen.png && echo "--- screenshot (base64 png)" && base64 -w 0 screen.png && echo && echo "--- end screenshot"
+for i in 1 2 3; do
+  adb shell uiautomator dump --compressed /sdcard/ui.xml && break
+  sleep 5
+done
+adb shell cat /sdcard/ui.xml | tr '>' '\n' | grep -oE '(text|content-desc)="[^"]+"' | head -60 | tee ui.txt
 if ! grep -qiE "Personal details|Kişisel bilgiler" ui.txt; then echo "::error::The CV editor did not appear"; exit 1; fi
 echo "### Launch check: the app opens and shows the editor" >> "$GITHUB_STEP_SUMMARY"
