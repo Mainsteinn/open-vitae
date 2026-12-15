@@ -20,7 +20,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     permissions:
       contents: write # only used to attach the APK to a published release
     steps:
@@ -80,6 +80,19 @@ jobs:
           # The same file under a fixed name, so releases/latest/download/open-vitae.apk always works.
           cp "out/open-vitae-$V.apk" out/open-vitae.apk
           ls -l out
+      - name: Enable KVM for the emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Open the app on an emulator
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          script: sh android/launch-check.sh
       - name: Attach APK to the release
         if: github.event_name == 'release'
         env:

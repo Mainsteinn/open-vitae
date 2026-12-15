@@ -57,6 +57,10 @@ final class LocalSite {
         }
     }
 
+    static WebResourceResponse failed() {
+        return status(500, "Internal Server Error");
+    }
+
     private static WebResourceResponse refuse() {
         return status(403, "Forbidden");
     }

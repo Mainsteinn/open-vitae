@@ -95,7 +95,12 @@ public final class MainActivity extends Activity {
             @Override
             public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest req) {
                 // Every request, including scripts, fonts and workers, is answered from the APK.
-                return site.serve(req.getUrl());
+                // This runs on a WebView thread: an exception here would close the app.
+                try {
+                    return site.serve(req.getUrl());
+                } catch (RuntimeException e) {
+                    return LocalSite.failed();
+                }
             }
 
             @Override
