@@ -17,8 +17,8 @@ android {
         targetSdk = 36
         // Kept as plain literals so app stores (F-Droid) can read them.
         // versionCode = major * 10000 + minor * 100 + patch; CI checks that the two agree.
-        versionCode = 10001
-        versionName = "1.0.1"
+        versionCode = 10002
+        versionName = "1.0.2"
         // Builds that are not releases get a suffix such as "-dev.42".
         System.getenv("OV_VERSION_SUFFIX")?.let { versionNameSuffix = it }
     }
