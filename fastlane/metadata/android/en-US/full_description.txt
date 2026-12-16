@@ -1,0 +1,13 @@
+Open Vitae is a CV builder that runs entirely on your phone. Fill in your details step by step and export a polished PDF or Word file.
+
+The app requests no permissions at all, not even internet access, so your CV never leaves the device.
+
+<b>Features</b>
+<ul>
+<li>Professional layouts (Classic, Modern, ATS Minimal, Academic, Executive, Europass) with automatic fitting to the fewest pages</li>
+<li>PDF with selectable text and Word (DOCX) export, saved to Downloads</li>
+<li>Quality check and job-posting keyword match</li>
+<li>Reorder, hide or add custom sections; cover letter draft</li>
+<li>Several CVs side by side; import from PDF, Word or an Open Vitae file</li>
+<li>CV headings in English or Turkish</li>
+</ul>

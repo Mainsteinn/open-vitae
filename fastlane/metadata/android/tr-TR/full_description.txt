@@ -1,0 +1,13 @@
+Open Vitae tamamen telefonunda çalışan bir CV oluşturucudur. Bilgilerini adım adım gir, şık bir PDF ya da Word dosyası indir.
+
+Uygulama hiçbir izin istemez, internet izni bile yoktur; CV'n cihazdan hiç çıkmaz.
+
+<b>Özellikler</b>
+<ul>
+<li>Profesyonel şablonlar (Klasik, Modern, ATS Minimal, Akademik, Yönetici, Europass), en az sayfaya otomatik sığdırma</li>
+<li>Seçilebilir metinli PDF ve Word (DOCX) çıktısı, İndirilenler klasörüne kaydedilir</li>
+<li>Kalite puanı ve iş ilanıyla anahtar kelime eşleştirme</li>
+<li>Bölümleri sırala, gizle ya da özel bölüm ekle; ön yazı taslağı</li>
+<li>Birden çok CV; PDF, Word veya Open Vitae dosyasından içe aktarma</li>
+<li>CV başlıkları Türkçe ya da İngilizce</li>
+</ul>
